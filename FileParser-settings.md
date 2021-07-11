@@ -1,6 +1,6 @@
 ## Introduction
 
-This section is here to provide a brief description of each of the available settings. Some FileParser settings **MUST** be set for it to work correctly, but most of them are purely optional. You can retrieve and manipulate FileParser settings through the ParsingSettings class, which you can get with the following lines:
+This section is here to provide a brief description of each of the available settings. Some FileParser settings **MUST** be set for it to work correctly, but most of them are optional. You can retrieve and manipulate FileParser settings through the ParsingSettings class, which you can get with the following lines:
 
 ```cpp
 #include <Kodgen/Parsing/FileParser.h>
