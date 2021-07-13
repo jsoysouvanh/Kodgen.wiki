@@ -37,9 +37,9 @@ settings.addProjectIncludeDirectory("path/to/some/include/directory");
 
 ### ParsingSettings::_compilerExeName
 The compiler used to compile the parsed files. This is necessary to locate all the native header files used by the compiler (std headers).  
-Use **ParsingSettings::setCompilerExeName** to set the compiler to the correct value. Valid values are "gcc", "clang" and "msvc".
+Use **ParsingSettings::setCompilerExeName** to set the compiler to the correct value. Valid values are "g++", "clang++" and "msvc".
 ```cpp
-settings.setCompilerExeName("clang");
+settings.setCompilerExeName("clang++");
 ```
 
 > **Note:** If you set "msvc", make sure that vswhere.exe is located next to the generator executable.
