@@ -10,6 +10,6 @@ Back in my student life, I worked on a 3D game engine and had to develop the ser
 
 ## What can we do with Kodgen?
 
-Well, as previously said, you will be able to generate files and code based on parsed C++ entities (namespaces, variables, functions, enums, classes/structs, methods and fields). Some rather common use cases would be to generate bindings of your C++ code in other languages, or to generate and inject code in your own source files, just like UE4 does it.
+Well, as previously said, you will be able to generate files and code based on parsed C++ entities (namespaces, variables, functions, enums, classes/structs, methods and fields). Some rather common use cases would be to generate bindings from your C++ code to other languages, or to generate and inject code in your own source files, just like UE4 does it.
 
 This library doesn't do anything on its own, it only provides an API and a flow that must be extended to generate code. The library user - you - will have to write a few classes to generate code for your needs. The code is highly modular however, so it is easy to plug existent generation code in your own generation flow.
