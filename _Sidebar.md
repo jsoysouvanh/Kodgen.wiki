@@ -4,6 +4,7 @@
     - [[FileParser settings]]
     - [[Mark entities for parsing]]
   - [[CodeGenManager]]
+    - [[CodeGenManager settings]]
   - [[CodeGenUnit]]
   - [[CodeGenModule]]
   - [[PropertyCodeGen]]
