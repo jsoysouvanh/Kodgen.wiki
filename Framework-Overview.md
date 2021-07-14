@@ -1,6 +1,6 @@
 Kodgen is architectured around 5 main classes:
 - [[FileParser]]
-- [[FileGenerator]]
+- [[CodeGenManager]]
 - [[CodeGenUnit]]
 - [[CodeGenModule]]
 - [[PropertyCodeGen]]
@@ -8,7 +8,7 @@ Kodgen is architectured around 5 main classes:
 Each of those classes intervenes in the generation flow as follow:  
 //TODO: Insert image
 
-1. First of all, the FileGenerator will analyze all files tagged for parsing to determine whether the generated code is up-to-date or not.
+1. First of all, the CodeGenManager will analyze all files tagged for parsing to determine whether the generated code is up-to-date or not.
 2. The content of each non-up-to-date file is parsed by a FileParser (can be multithreaded), and all entities are stored in a data structure.
 3. Each data structure is then forwarded to a CodeGenUnit, that will dispatch code generation to each registered CodeGenModule:
     - During the pre-generation step, each CodeGenModule and their PropertyCodeGen are initialized. The initialization can fail, in which case the generation process is aborted.
