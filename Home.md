@@ -1,6 +1,6 @@
 Welcome to the Kodgen wiki!
 
-Kodgen is a C++17 code generator based on libclang. It allows generating files and code based on C++ entities parsed from your C++ files.
+Kodgen is a C++17 code generator based on libclang. It allows generating completely arbitrary files and code based on C++ entities parsed from your C++ files.
 
 ## Motivation
 
