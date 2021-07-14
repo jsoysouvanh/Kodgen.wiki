@@ -3,7 +3,7 @@
   - [[FileParser]]
     - [[FileParser settings]]
     - [[Mark entities for parsing]]
-  - [[FileGenerator]]
+  - [[CodeGenManager]]
   - [[CodeGenUnit]]
   - [[CodeGenModule]]
   - [[PropertyCodeGen]]
