@@ -136,4 +136,32 @@ With that configuration, the CodeGenManager will behave as follows:
 7. IgnoreThisHeader.h has a supported extension but is ignored --> ignore
 
 ## Load settings from a TOML file
-TODO
+All settings can be loaded from a TOML file with a call to the "loadFromFile" method:
+```cpp
+settings.loadFromFile("path/to/your/settingsfile.toml"); //absolute or working directory relative path
+```
+
+A copy of the TOML file is available in the project and the pre-compiled binaries. You can of course remove the settings you don't use. Settings that are not present will conserve their current value.  
+For the example, let's see how [previously presented settings](#example) would look like in a TOML file:
+
+```toml
+[CodeGenManagerSettings]
+supportedExtensions = [".h"]
+
+toProcessDirectories = [
+'''include'''
+]
+
+ignoredDirectories = [
+'''include/generated'''
+]
+
+toProcessFiles = []
+
+ignoredFiles = [
+'''include/tests/IgnoreThisHeader.h'''
+]
+
+```
+
+> **Note:** Paths must be enclosed between '''.
