@@ -98,7 +98,42 @@ settings.getSupportedExtensions();
 ```
 
 ## Example
-TODO
+Let's consider a typical project hierarchy:
+
+```
+ProjectRoot/
+└── include/
+|    |  Header1.h
+|    |  Header2.hpp
+|    |
+|    └── generated/
+|    |    |  GeneratedFile.h
+|    └── tests/
+|    |    |  Header3.h
+|    |    |  IgnoreThisHeader.h
+|
+└── source/
+|    |  Header1.cpp
+```
+
+Let's consider that ProjectRoot/ is the working directory. With that assumption, all paths can be given relative to ProjectRoot/.  
+We setup our settings like this:
+
+```cpp
+settings.addSupportedExtension(".h");
+settings.addToProcessDirectory("include");
+settings.addIgnoredDirectory("include/generated");
+settings.addIgnoredFile("include/tests/IgnoreThisHeader.h");
+```
+
+With that configuration, the CodeGenManager will behave as follows:  
+1. Enter include directory
+2. Header1.h has a supported extension and is not ignored --> process
+3. Header2.hpp doesn't have a supported extension --> ignore
+4. include/generated is an ignored directory --> ignore
+5. Enter include/tests
+6. Header3.h has a supported extension and is not ignored --> process
+7. IgnoreThisHeader.h has a supported extension but is ignored --> ignore
 
 ## Load settings from a TOML file
 TODO
