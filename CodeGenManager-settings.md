@@ -5,7 +5,8 @@
   - [_ignoredFiles](#codegenmanagersettings_ignoredfiles)
   - [_ignoredDirectories](#codegenmanagersettings_ignoreddirectories)
   - [_supportedExtensions](#codegenmanagersettings_supportedextensions)
-  - [Example](#example)
+- [Example](#example)
+- [Load settings from a TOML file](#load-settings-from-a-toml-file)
 
 ## Introduction
 This section is here to provide a brief description of each of the available settings for the CodeGenManager class. Those settings are hinting the CodeGenManager about what files should be processed during the code generation. You can manipulate CodeGenManager settings through the CodeGenManagerSettings class, publicly accessible through a CodeGenManager instance as follows:
@@ -53,15 +54,50 @@ settings.getToProcessDirectories();
 Note that only valid directories can be added through the **addToProcessDirectory** method, so you won't be able to add non-existing or invalid directories. You might check the returned boolean value to make sure the directory was successfully added.
 
 ### CodeGenManagerSettings::_ignoredFiles
-TODO
+Collection of (absolute or relative to the working directory) paths to files that must be ignored (skipped) by the CodeGenManager. All files contained there will be ignored, except if they are also contained in the [_toProcessFiles](#codegenmanagersettings_toprocessfiles) collection (which makes no sense).  
+Use the **addIgnoredFile**, **removeIgnoredFile**, **clearIgnoredFiles** and **getIgnoredFiles** methods to set the collection.
+
+```cpp
+settings.addIgnoredFile("path/to/someFile.h"); //Add a file to ignore
+settings.removeIgnoredFile("path/to/someFile.h"); //Remove the file we've just added... interesting
+settings.clearIgnoredFiles(); //Remove all files from the collection
+
+//In case you want to inspect ignored files
+settings.getIgnoredFiles();
+```
+
+Note that only valid files can be added through the **addIgnoredFile** method, so you won't be able to add non-existing or invalid files. You might check the returned boolean value to make sure the file was successfully added.
 
 ### CodeGenManagerSettings::_ignoredDirectories
-TODO
+Collection of (absolute or relative to the working directory) paths to directories that must be ignored (skipped) by the CodeGenManager. This setting comes in handy when you want to skip [_toProcessDirectories](#codegenmanagersettings_toprocessdirectories) subdirectories.  
+Use the **addIgnoredDirectory**, **removeIgnoredDirectory**, **clearIgnoredDirectories** and **getIgnoredDirectories** methods to set the collection.
+
+```cpp
+settings.addIgnoredDirectory("path/to/some/directory"); //Add a directory to ignore
+settings.removeIgnoredDirectory("path/to/some/directory"); //Remove the directory we've just added... interesting
+settings.clearIgnoredDirectories(); //Remove all directories from the collection
+
+//In case you want to inspect ignored directories
+settings.getIgnoredDirectories();
+```
+
+Note that only valid directories can be added through the **addIgnoredDirectory** method, so you won't be able to add non-existing or invalid directories. You might check the returned boolean value to make sure the directory was successfully added.
 
 ### CodeGenManagerSettings::_supportedExtensions
-TODO
+Collection of all valid file extensions. Only files contained in [_toProcessDirectories](#codegenmanagersettings_toprocessdirectories) and having one of these extensions will be processed. Provided extensions must start with a '.'.  
+Use the **addSupportedExtension**, **removeSupportedExtension**, **clearSupportedExtensions** and **getSupportedExtensions** methods to set the collection.
 
-### Example
+
+```cpp
+settings.addSupportedExtension(".hpp"); //Add a valid file extension
+settings.removeSupportedExtension(".hpp"); //Remove the extension we've just added... interesting
+settings.clearSupportedExtensions(); //Remove all extensions from the collection
+
+//In case you want to inspect valid extensions
+settings.getSupportedExtensions();
+```
+
+## Example
 TODO
 
 ## Load settings from a TOML file
