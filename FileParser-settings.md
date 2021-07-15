@@ -116,12 +116,12 @@ class Class(Property1, Property2(arg1, arg2)) MyClass
 ```
 
 ## Load settings from a TOML file
-Additionally, all settings can be loaded from a TOML file with a call to the "loadFromFile" method:
+All settings can be loaded from a TOML file with a call to the "loadFromFile" method:
 ```cpp
-settings.loadFromFile("path/to/your/settingsfile.toml");
+settings.loadFromFile("path/to/your/settingsfile.toml"); //absolute or working directory relative path
 ```
 
-A copy of the TOML file will be available when you download the binaries or compile the project yourself. You can of course remove the settings you don't use. Settings that are not present will conserve their current value.  
+A copy of the TOML file is available in the project and the pre-compiled binaries. You can of course remove the settings you don't use. Settings that are not present will conserve their current value.  
 Here is how it looks like:
 
 ```toml
