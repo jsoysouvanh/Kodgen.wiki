@@ -50,10 +50,24 @@ ExampleCodeGenUnitSettings const* concreteSettings = static_cast<ExampleCodeGenU
 ```
 
 ## Override methods
-The CodeGenUnit class contains 4 virtual methods and 2 virtual pure methods. We will go through each of these methods and provide an in-depth explanation.
+The CodeGenUnit class contains 4 virtual methods and 2 virtual pure methods. We obviously have to implement the virtual pure methods, but we will probably also have to override the 4 others depending on what we are trying to achieve.
 
 ### CodeGenUnit::isUpToDate (virtual pure)
-TODO
+The **isUpToDate** method allows to evaluate whether a given file should run through the generation process or not. The method returning true means that the generated code is already up-to-date so the file won't be processed. Depending on how many files our code generation unit generates, the checks performed by this method should vary. For the example, let's consider the ExampleCodeGenUnit generates a single file from the generated code:
+
+```cpp
+bool isUpToDate(fs::path const& sourceFile) const noexcept override
+{
+    //Get the name of the generated file - we can use our custom settings if needed
+    //For the example, we consider generated files have the .h extension replaced by .generated.h
+    fs::path generatedFile = sourceFile;
+    generatedFile.replace_extension("generated.h");
+
+    //The file is up-to-date if the generated file exists and is newer than the source file
+    //Note: isFileNewerThan is a utility method provided by the CodeGenUnit class.
+    return fs::exists(generatedFile) && isFileNewerThan(generatedFile, sourceFile);
+}
+```
 
 ### CodeGenUnit::createCodeGenEnv
 TODO
