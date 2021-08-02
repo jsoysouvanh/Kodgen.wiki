@@ -6,6 +6,8 @@
   - [[CodeGenManager]]
     - [[CodeGenManager settings]]
   - [[CodeGenUnit]]
+    - [[CodeGenUnit settings]]
+    - [[Write your own CodeGenUnit]]
   - [[CodeGenModule]]
   - [[PropertyCodeGen]]
 - [[Macro code generation]]
