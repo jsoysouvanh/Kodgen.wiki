@@ -53,7 +53,8 @@ ExampleCodeGenUnitSettings const* concreteSettings = static_cast<ExampleCodeGenU
 The CodeGenUnit class contains 4 virtual methods and 2 virtual pure methods. We obviously have to implement the virtual pure methods, but we will probably also have to override the 4 others depending on what we are trying to achieve.
 
 ### CodeGenUnit::isUpToDate (virtual pure)
-The **isUpToDate** method allows to evaluate whether a given file should run through the generation process or not. The method returning true means that the generated code is already up-to-date so the file won't be processed. Depending on how many files our code generation unit generates, the checks performed by this method should vary. For the example, let's consider the ExampleCodeGenUnit generates a single file from the generated code:
+The **isUpToDate** method allows to evaluate whether a given file should run through the generation process or not. The method returning true means that the generated code is already up-to-date so the file won't be processed. Depending on how many files our code generation unit generates, the checks performed by this method should vary.  
+For our example, let's consider the ExampleCodeGenUnit class generates a single file from the generated code:
 
 ```cpp
 bool isUpToDate(fs::path const& sourceFile) const noexcept override
@@ -70,7 +71,35 @@ bool isUpToDate(fs::path const& sourceFile) const noexcept override
 ```
 
 ### CodeGenUnit::createCodeGenEnv
-TODO
+It is possible for a CodeGenUnit to share data and communicate with the CodeGenModule when generating code using the CodeGenEnv class. This method dynamically instantiates and returns a new instance of the type of CodeGenEnv to use.  Let's consider we want to share an integer variable to do some conditional stuff in a CodeGenModule. We first create our own CodeGenEnv:
+
+```cpp
+#include <Kodgen/CodeGen/CodeGenEnv.h>
+
+class ExampleCodeGenEnv : public kodgen::CodeGenEnv
+{
+    public:
+        int i;
+};
+```
+
+We then just have to return an instance of this class in the createCodeGenEnv method override:
+
+```cpp
+ExampleCodeGenEnv* createCodeGenEnv() const noexcept
+{
+    return new ExampleCodeGenEnv();
+}
+```
+
+We can now safely cast the CodeGenEnv to a ExampleCodeGenEnv from the ExampleCodeGenUnit or any module registered to a ExampleCodeGenUnit to share data:
+
+```cpp
+//We can do that in any CodeGenUnit/CodeGenModule/PropertyCodeGen method providing a CodeGenEnv
+ExampleCodeGenEnv& castEnv = static_cast<ExampleCodeGenEnv&>(env);
+
+//Do stuff with castEnv
+```
 
 ### CodeGenUnit::runCodeGenModuleOnEntity (virtual pure)
 TODO
