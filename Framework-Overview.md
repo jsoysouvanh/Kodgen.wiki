@@ -6,8 +6,6 @@ Kodgen is architectured around 5 main classes:
 - [[PropertyCodeGen]]
 
 Each of those classes intervenes in the generation flow as follow:  
-//TODO: Insert image
-
 1. First of all, the CodeGenManager will scan and gather all eligible files (based on the CodeGenManagerSettings) and determine for each file whether the generated code is up-to-date or not.
 2. The content of each non-up-to-date file is parsed by a FileParser (can be multithreaded), and marked C++ entities are stored in a data structure.
 3. Each data structure is then forwarded to a CodeGenUnit, that will dispatch code generation to each registered CodeGenModule:
