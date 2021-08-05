@@ -118,7 +118,7 @@ This method defines how we want to generate code for each C++ entity/CodeGenModu
 The most simple implementation looks like the following:
 
 ```cpp
-ETraversalBehaviour runCodeGenModuleOnEntity(CodeGenModule& codeGenModule, EntityInfo const& entity, CodeGenEnv& env) noexcept override
+ETraversalBehaviour runCodeGenModuleOnEntity(kodgen::CodeGenModule& codeGenModule, kodgen::EntityInfo const& entity, kodgen::CodeGenEnv& env) noexcept override
 {
     return codeGenModule.generateCode(&entity, env, _generatedCode);
 }
@@ -141,7 +141,7 @@ ETraversalBehaviour runCodeGenModuleOnEntity(CodeGenModule& codeGenModule, Entit
     castEnv.i = 42;
     ETraversalBehaviour result2 = codeGenModule.generateCode(&entity, env, _generatedCode);
 
-    return CodeGenHelpers::combineTraversalBehaviours(result1, result2);
+    return kodgen::CodeGenHelpers::combineTraversalBehaviours(result1, result2);
 }
 ```
 
@@ -151,10 +151,10 @@ This time, for each entity the **CodeGenModule::generateCode** method is called 
 The preGenerateCode method runs just before [runCodeGenModuleOnEntity](#codegenunitruncodegenmoduleonentity-virtual-pure) is called on each module/entity pair. It allows to run pre-generation code. You can cancel the generation process for this unit by returning false. **If you override this method, you MUST call the base implementation since it performs internal initialization stuff.**
 
 ```cpp
-bool preGenerateCode(FileParsingResult const& parsingResult, CodeGenEnv& env) noexcept override
+bool preGenerateCode(kodgen::FileParsingResult const& parsingResult, kodgen::CodeGenEnv& env) noexcept override
 {
     //Must call and check the base implementation result
-    if (CodeGenUnit::preGenerateCode(parsingResult, env))
+    if (kodgen::CodeGenUnit::preGenerateCode(parsingResult, env))
     {
         //Write any pre-generation code here
         _generatedCode.clear();
@@ -178,7 +178,7 @@ A simple implementation looks like this:
 ```cpp
 #include <Kodgen/CodeGen/GeneratedFile.h>
 
-bool postGenerateCode(CodeGenEnv& env) noexcept override
+bool postGenerateCode(kodgen::CodeGenEnv& env) noexcept override
 {
     //Don't need to call the base implementation
     
@@ -188,7 +188,7 @@ bool postGenerateCode(CodeGenEnv& env) noexcept override
 
     //GeneratedFile is a helper class to create and write stuff in a file
     //You can use something else to handle files creation and manipulation yourself
-    GeneratedFile generatedFile(generatedFilePath, env.getFileParsingResult()->parsedFile);
+    kodgen::GeneratedFile generatedFile(generatedFilePath, env.getFileParsingResult()->parsedFile);
 
     //Write the generated code in the file
     generatedFile.writeLine(_generatedCode);
@@ -203,7 +203,7 @@ The checkSettings method is called as soon as you call the CodeGenManager::run m
 ```cpp
 bool checkSettings() const noexcept override
 {
-    if (CodeGenUnit::checkSettings())
+    if (kodgen::CodeGenUnit::checkSettings())
     {
         ExampleCodeGenUnitSettings const* castSettings = static_cast<ExampleCodeGenUnitSettings const*>(settings);
 
