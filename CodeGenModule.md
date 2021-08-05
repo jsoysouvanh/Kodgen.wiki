@@ -158,3 +158,4 @@ kodgen::ETraversalBehaviour generateCode(kodgen::EntityInfo const* entity, kodge
     }
 }
 ```
+> **Note:** If the module contains PropertyCodeGen, they won't run on skipped entities. Make sure that the module doesn't return a ETraversalBehaviour value that might skip entities with attached PropertyCodeGen. If you are not sure, just return ETraversalBehaviour::Recurse all the time and only generate code when you want to.
