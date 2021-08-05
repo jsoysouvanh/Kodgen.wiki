@@ -118,7 +118,7 @@ This method defines how we want to generate code for each C++ entity/CodeGenModu
 The most simple implementation looks like the following:
 
 ```cpp
-ETraversalBehaviour runCodeGenModuleOnEntity(kodgen::CodeGenModule& codeGenModule, kodgen::EntityInfo const& entity, kodgen::CodeGenEnv& env) noexcept override
+kodgen::ETraversalBehaviour runCodeGenModuleOnEntity(kodgen::CodeGenModule& codeGenModule, kodgen::EntityInfo const& entity, kodgen::CodeGenEnv& env) noexcept override
 {
     return codeGenModule.generateCode(&entity, env, _generatedCode);
 }
@@ -131,15 +131,15 @@ An other possible implementation would be to call the generateCode method severa
 ```cpp
 #include <Kodgen/CodeGen/CodeGenHelpers.h>
 
-ETraversalBehaviour runCodeGenModuleOnEntity(CodeGenModule& codeGenModule, EntityInfo const& entity, CodeGenEnv& env) noexcept override
+kodgen::ETraversalBehaviour runCodeGenModuleOnEntity(kodgen::CodeGenModule& codeGenModule, kodgen::EntityInfo const& entity, kodgen::CodeGenEnv& env) noexcept override
 {
     ExampleCodeGenEnv& castEnv = static_cast<ExampleCodeGenEnv&>(env);
 
     castEnv.i = 0;
-    ETraversalBehaviour result1 = codeGenModule.generateCode(&entity, env, _generatedCode);
+    kodgen::ETraversalBehaviour result1 = codeGenModule.generateCode(&entity, env, _generatedCode);
 
     castEnv.i = 42;
-    ETraversalBehaviour result2 = codeGenModule.generateCode(&entity, env, _generatedCode);
+    kodgen::ETraversalBehaviour result2 = codeGenModule.generateCode(&entity, env, _generatedCode);
 
     return kodgen::CodeGenHelpers::combineTraversalBehaviours(result1, result2);
 }
