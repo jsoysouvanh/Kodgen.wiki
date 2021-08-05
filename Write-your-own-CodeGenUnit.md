@@ -157,6 +157,7 @@ bool preGenerateCode(FileParsingResult const& parsingResult, CodeGenEnv& env) no
     if (CodeGenUnit::preGenerateCode(parsingResult, env))
     {
         //Write any pre-generation code here
+        _generatedCode.clear();
 
         //Remember you can safely use your own CodeGenEnv and CodeGenSettings classes here with a simple cast
         ExampleCodeGenUnitSettings const* castSettings = static_cast<ExampleCodeGenUnitSettings const*>(settings);
@@ -171,7 +172,30 @@ bool preGenerateCode(FileParsingResult const& parsingResult, CodeGenEnv& env) no
 ```
 
 ### CodeGenUnit::postGenerateCode
-TODO
+The postGenerateCode method runs just after [runCodeGenModuleOnEntity](#codegenunitruncodegenmoduleonentity-virtual-pure) have been called on every module/entity pair, if the generation step ended successfully (postGenerateCode is not called if something goes wrong in the generation process). This is typically here that the generated code is written to one or multiple files.  
+A simple implementation looks like this:
+
+```cpp
+#include <Kodgen/CodeGen/GeneratedFile.h>
+
+bool postGenerateCode(CodeGenEnv& env) noexcept
+{
+    //Don't need to call the base implementation
+    
+    //Get the generated file path, you can of course use settings to determine the path
+    fs::path generatedFilePath = env.getFileParsingResult()->parsedFile;
+    generatedFilePath.replace_extension("generated.h");
+
+    //GeneratedFile is a helper class to create and write stuff in a file
+    //You can use something else to handle files creation and manipulation yourself
+    GeneratedFile generatedFile(generatedFilePath, env.getFileParsingResult()->parsedFile);
+
+    //Write the generated code in the file
+    generatedFile.writeLine(_generatedCode);
+
+    return true;
+}
+```
 
 ### CodeGenUnit::checkSettings
 TODO
