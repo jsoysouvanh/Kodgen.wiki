@@ -1,6 +1,12 @@
 - [Create your class](#create-your-class)
 - [Custom settings](#custom-settings)
 - [Override methods](#override-methods)
+  - [isUpToDate (virtual pure)](#codegenunitisuptodate-virtual-pure)
+  - [createCodeGenEnv](#codegenunitcreatecodegenenv)
+  - [runCodeGenModuleOnEntity (virtual pure)](#codegenunitruncodegenmoduleonentity-virtual-pure)
+  - [preGenerateCode](#codegenunitpregeneratecode)
+  - [postGenerateCode](#codegenunitpostgeneratecode)
+  - [checkSettings](#codegenunitchecksettings)
 
 This section is a complete step-by-step tutorial to create your own CodeGenUnit class.
 
