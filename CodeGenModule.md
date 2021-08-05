@@ -1,4 +1,5 @@
 - [Create your class](#create-your-class)
+- [Register PropertyCodeGen](#register-propertycodegen)
 - [Override methods](#override-methods)
   - [clone](#codegenmoduleclone)
   - [initialize](#codegenmoduleinitialize)
@@ -21,6 +22,33 @@ class ExampleCodeGenModule : public kodgen::CodeGenModule
 ```
 > **Note:** Some CodeGenUnit classes require to inherit from a different class when creating a module. Make sure to refer to the used CodeGenUnit documentation.
 
+## Register PropertyCodeGen
+To register some [[PropertyCodeGen]] to the module, you just have to call the CodeGenModule::addPropertyCodeGen method in your module constructors. It is important that they are both added in the default constructor as well as the copy constructor:
+
+```cpp
+#include <Kodgen/CodeGen/CodeGenModule.h>
+#include "ExamplePropertyCodeGen.h"
+
+class ExampleCodeGenModule : public kodgen::CodeGenModule
+{
+    private:
+        ExamplePropertyCodeGen _propertyCodeGen;
+
+    public:
+        ExampleCodeGenModule() noexcept
+        {
+            addPropertyCodeGen(_propertyCodeGen);
+        }
+
+        ExampleCodeGenModule(ExampleCodeGenModule const&) noexcept:
+            ExampleCodeGenModule() //Call default constructor to add the propertyCodeGen
+        {
+            //If for any reason you don't want to/can't call the default constructor
+            //You can just call again addPropertyCodeGen(_propertyCodeGen); here
+        }
+};
+```
+
 ## Override methods
 There are 4 methods we can override, including 1 that **MUST** be overridden.
 
@@ -35,29 +63,7 @@ ICloneable* clone() const noexcept override
 ```
 
 We just have to define the copy constructor if there is anything that is not trivially copiable.  
-If our CodeGenModule contains [[PropertyCodeGen]] as well, make sure the copy adds its own [[PropertyCodeGen]] references like this:
-
-```cpp
-#include "ExamplePropertyCodeGen.h"
-
-class ExampleCodeGenModule : public kodgen::CodeGenModule
-{
-    private:
-        ExamplePropertyCodeGen _propertyCodeGen;
-
-    public:
-        //The default constructor adds its own _propertyCodeGen
-        ExampleCodeGenModule() noexcept
-        {
-            addPropertyCodeGen(_propertyCodeGen);
-        }
-
-        ExamplePropertyCodeGen(ExamplePropertyCodeGen const&):
-            ExamplePropertyCodeGen() //Call the default constructor to add the copied instance its own PropertyCodeGen references
-        {
-        }
-};
-```
+If our CodeGenModule contains one or more [[PropertyCodeGen]] as well, make sure the copy adds its own [[PropertyCodeGen]] references as specified in the [Register PropertyCodeGen section](#register-propertycodegen).
 
 ### CodeGenModule::initialize
 The initialize method is called by the [CodeGenUnit::preGenerateCode](https://github.com/jsoysouvanh/Kodgen/wiki/Write-your-own-CodeGenUnit#codegenunitpregeneratecode) method. It is used to initialize the module before the generation starts. The base implementation also propagates the initialization call to registered [[PropertyCodeGen]], so **we must make sure to call the base implementation if we override the method.** The method returns true if the initialization has been completed successfully, else false (in which case the generation process for the running CodeGenUnit is aborted).
@@ -124,12 +130,12 @@ File Foo.h
 └─ Class Class3
 ```
 
-We have here a file containing a namespace in which 2 classes Class1 and Class2 are defined. Each of these 2 classes contains a bunch of fields and methods. The CodeGenUnit will first call CodeGenModule::generateCode with the ExampleNamespace1 entity. Then, depending on the returned ETraversalBehaviour value, the next entity will be picked differently:
+We have here a file containing 2 namespaces and 1 class. 2 classes Class1 and Class2 are defined in the first namespace. Each of these 2 classes contains a bunch of fields and methods. The CodeGenUnit will first call CodeGenModule::generateCode with the first entity under file level, ExampleNamespace1. Then, depending on the returned ETraversalBehaviour value, the next entity will be picked differently:
 - **Recurse:** Pick the first children of the current entity if any. If there are no children, pick the next entity at the same AST level. In our case, Class1 is the first child of the ExampleNamespace1 entity, so the next CodeGenModule::generateCode call will be fed with the Class1 entity;
 - **Continue:** Pick the next entity at the same AST level. In our case, ExampleNamespace2 is the next entity, so the next CodeGenModule::generateCode call will be fed with the ExampleNamespace2 entity;
-- **Break:** Pick the next entity **of a different kind** at the same AST level. In our case, ExampleNamespace2 is skipped because it is a namespace just like the processed entity (ExampleNamespace1), so we jump to Class3.
-- **AbortWithSuccess:** Terminate the traversal of the AST with success. CodeGenModule::generateCode will not be called anymore by the CodeGenUnit until the generation for a new file begins.
-- **AbortWithFailure:** Terminate the traversal of the AST and abort the code generation process for the current generation unit because something went wrong.  
+- **Break:** Pick the next entity **of a different kind** at the same AST level. In our case, ExampleNamespace2 is skipped because it is a namespace just like the processed entity (ExampleNamespace1), so we jump to Class3;
+- **AbortWithSuccess:** Terminate the traversal of the AST with success. CodeGenModule::generateCode will not be called anymore by the CodeGenUnit until the generation for a new file begins;
+- **AbortWithFailure:** Terminate the traversal of the AST and abort the code generation process for the current generation unit because something went wrong;   
 
 If we want to make a module that only generates code for structs and classes (including nested ones), we could write something like this:
 
