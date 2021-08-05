@@ -8,10 +8,15 @@ This section is a complete step-by-step tutorial to create your own CodeGenUnit 
 The first step is to create a new class inheriting from kodgen::CodeGenUnit:
 
 ```cpp
+#include <string>
 #include <Kodgen/CodeGen/CodeGenUnit.h>
 
 class ExampleCodeGenUnit : public kodgen::CodeGenUnit
 {
+    private:
+        //This variable is here to store the code generated during the generation process
+        //You can of course use multiple strings to split the generated code
+        std::string _generatedCode;
 };
 ```
 
@@ -71,7 +76,7 @@ bool isUpToDate(fs::path const& sourceFile) const noexcept override
 ```
 
 ### CodeGenUnit::createCodeGenEnv
-It is possible for a CodeGenUnit to share data and communicate with the CodeGenModule when generating code using the CodeGenEnv class. This method dynamically instantiates and returns a new instance of the type of CodeGenEnv to use.  Let's consider we want to share an integer variable to do some conditional stuff in a CodeGenModule. We first create our own CodeGenEnv:
+It is possible for a CodeGenUnit to share data and communicate with the CodeGenModule and PropertyCodeGen when generating code using the CodeGenEnv class. This method dynamically instantiates and returns a new instance of the type of CodeGenEnv to use.  Let's consider we want to share an integer variable to do some conditional stuff in a CodeGenModule and/or PropertyCodeGen. We first create our own CodeGenEnv:
 
 ```cpp
 #include <Kodgen/CodeGen/CodeGenEnv.h>
@@ -88,6 +93,7 @@ We then just have to return an instance of this class in the createCodeGenEnv me
 ```cpp
 ExampleCodeGenEnv* createCodeGenEnv() const noexcept
 {
+    //The memory is later freed internally by Kodgen, you don't have to call delete yourself
     return new ExampleCodeGenEnv();
 }
 ```
@@ -102,7 +108,38 @@ ExampleCodeGenEnv& castEnv = static_cast<ExampleCodeGenEnv&>(env);
 ```
 
 ### CodeGenUnit::runCodeGenModuleOnEntity (virtual pure)
-TODO
+This method defines how we want to generate code for each C++ entity/CodeGenModule pair.  
+The most simple implementation looks like the following:
+
+```cpp
+ETraversalBehaviour runCodeGenModuleOnEntity(CodeGenModule& codeGenModule, EntityInfo const& entity, CodeGenEnv& env) noexcept
+{
+    return codeGenModule.generateCode(&entity, env, _generatedCode);
+}
+```
+
+We just call the generateCode method once with the provided module and entity, append the generated code to the ExampleCodeGenUnit::_generatedCode variable and return the result.  
+
+An other possible implementation would be to call the generateCode method several times by altering the CodeGenEnv between each call like so:
+
+```cpp
+#include <Kodgen/CodeGen/CodeGenHelpers.h>
+
+ETraversalBehaviour runCodeGenModuleOnEntity(CodeGenModule& codeGenModule, EntityInfo const& entity, CodeGenEnv& env) noexcept
+{
+    ExampleCodeGenEnv& castEnv = static_cast<ExampleCodeGenEnv&>(env);
+
+    castEnv.i = 0;
+    ETraversalBehaviour result1 = codeGenModule.generateCode(&entity, env, _generatedCode);
+
+    castEnv.i = 42;
+    ETraversalBehaviour result2 = codeGenModule.generateCode(&entity, env, _generatedCode);
+
+    return CodeGenHelpers::combineTraversalBehaviours(result1, result2);
+}
+```
+
+This time, for each entity the **CodeGenModule::generateCode** method is called twice with different ExampleCodeGenEnv states. Then, the result of the 2 **CodeGenModule::generateCode** calls is combined into a single result and returned. You can read more about the ETraversalBehaviour enum in [[this section]] (TODO). Just remember that you can combine multiple ETraversalBehaviour results in one using the **CodeGenHelpers::combineTraversalBehaviours** method (don't forget the include).
 
 ### CodeGenUnit::preGenerateCode
 TODO
