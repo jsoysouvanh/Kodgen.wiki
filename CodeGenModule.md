@@ -1,3 +1,10 @@
+- [Create your class](#create-your-class)
+- [Override methods](#override-methods)
+  - [clone](#codegenmoduleclone)
+  - [initialize](#codegenmoduleinitialize)
+  - [getGenerationOrder](#codegenmodulegetgenerationorder)
+  - [generateCode](#codegenmodulegeneratecode)
+
 The CodeGenModule class' role is to generate code for a given entity and CodeGenEnv. It can also contain a bunch of [[PropertyCodeGen]].  
 
 The first thing to understand when writing a module, is that we usually write a module for a specific CodeGenEnv class. Indeed, the CodeGenEnv contains data that might be needed for the module to work. When registering our module to a CodeGenUnit, we must make sure that the CodeGenUnit::createCodeGenEnv method indeed returns a CodeGenEnv of the targeted type.  
