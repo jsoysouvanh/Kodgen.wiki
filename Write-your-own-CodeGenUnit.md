@@ -57,7 +57,7 @@ class ExampleCodeGenUnit : public kodgen::CodeGenUnit
 We can now assert that the settings field contains a ExampleCodeGenUnitSettings instance, or null if the field has not been set. Therefore, we can safely cast settings to our concrete type and use it from inside the ExampleCodeGenUnit class:
 
 ```cpp
-ExampleCodeGenUnitSettings const* concreteSettings = static_cast<ExampleCodeGenUnitSettings const*>(settings);
+ExampleCodeGenUnitSettings const* castSettings = static_cast<ExampleCodeGenUnitSettings const*>(settings);
 ```
 
 ## Override methods
@@ -148,7 +148,27 @@ ETraversalBehaviour runCodeGenModuleOnEntity(CodeGenModule& codeGenModule, Entit
 This time, for each entity the **CodeGenModule::generateCode** method is called twice with different ExampleCodeGenEnv states. Then, the result of the 2 **CodeGenModule::generateCode** calls is combined into a single result and returned. You can read more about the ETraversalBehaviour enum in [[this section]] (TODO). Just remember that you can combine multiple ETraversalBehaviour results in one using the **CodeGenHelpers::combineTraversalBehaviours** method (don't forget the include).
 
 ### CodeGenUnit::preGenerateCode
-TODO
+The preGenerateCode method runs just before [runCodeGenModuleOnEntity](#codegenunitruncodegenmoduleonentity-virtual-pure) is called on each module/entity pair. It allows to run pre-generation code. You can cancel the generation process for this unit by returning false. **If you override this method, you MUST call the base implementation since it performs internal initialization stuff.**
+
+```cpp
+bool preGenerateCode(FileParsingResult const& parsingResult, CodeGenEnv& env) noexcept
+{
+    //Must call and check the base implementation result
+    if (CodeGenUnit::preGenerateCode(parsingResult, env))
+    {
+        //Write any pre-generation code here
+
+        //Remember you can safely use your own CodeGenEnv and CodeGenSettings classes here with a simple cast
+        ExampleCodeGenUnitSettings const* castSettings = static_cast<ExampleCodeGenUnitSettings const*>(settings);
+        ExampleCodeGenEnv& castEnv = static_cast<ExampleCodeGenEnv&>(env);
+
+        //Return true to continue the generation process, or false to cancel it
+        return true;
+    }
+
+    return false;
+}
+```
 
 ### CodeGenUnit::postGenerateCode
 TODO
