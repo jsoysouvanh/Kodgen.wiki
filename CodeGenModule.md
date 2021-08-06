@@ -5,6 +5,7 @@
   - [initialize](#codegenmoduleinitialize)
   - [getGenerationOrder](#codegenmodulegetgenerationorder)
   - [generateCode](#codegenmodulegeneratecode)
+- [Add a CodeGenModule to a CodeGenUnit](#add-a-codegenmodule-to-a-codegenunit)
 
 The CodeGenModule class' role is to generate code for a given entity and CodeGenEnv. It can also contain a bunch of [[PropertyCodeGen]].  
 
@@ -165,3 +166,15 @@ kodgen::ETraversalBehaviour generateCode(kodgen::EntityInfo const* entity, kodge
 }
 ```
 > **Note:** If the module contains PropertyCodeGen, they won't run on skipped entities. Make sure that the module doesn't return a ETraversalBehaviour value that might skip entities with attached PropertyCodeGen. If you are not sure, just return ETraversalBehaviour::Recurse all the time and only generate code when you want to.
+
+## Add a CodeGenModule to a CodeGenUnit
+Once our CodeGenModule class is ready, we need to register it to a [[CodeGenUnit]] instance to make it run and generate code. For that, you just have to use the CodeGenUnit::addModule method:
+
+```cpp
+ExampleCodeGenUnit codeGenUnit;
+
+ExampleCodeGenModule codeGenModule;
+codeGenUnit.addModule(codeGenModule);
+```
+
+The next call to CodeGenMgr::run with this CodeGenUnit will generate code with all registered modules.
