@@ -12,7 +12,7 @@
 In Kodgen, properties can be attached to entities (when [marking the entity](https://github.com/jsoysouvanh/Kodgen/wiki/Mark-entities-for-parsing)):
 
 ```cpp
-//The location of this file is based on the output directory you set in the CodeGenUnitSettings
+//The location of this file is based on the output directory we set in the CodeGenUnitSettings
 #include "Generated/EntityMacros.h"
 
 class Class(ExampleProperty1, ExampleProperty2) ExampleClass
@@ -23,7 +23,7 @@ class Class(ExampleProperty1, ExampleProperty2) ExampleClass
 Properties can also take arguments:
 
 ```cpp
-//The location of this file is based on the output directory you set in the CodeGenUnitSettings
+//The location of this file is based on the output directory we set in the CodeGenUnitSettings
 #include "Generated/EntityMacros.h"
 
 class Class(ExampleProperty(Arg1, Arg2)) ExampleClass
@@ -73,6 +73,14 @@ bool shouldGenerateCode(kodgen::EntityInfo const& entity, kodgen::Property const
 ```
 
 ### PropertyCodeGen::generateCode (virtual pure)
+The generateCode method is called if the [shouldGenerateCode method](#propertycodegenshouldgeneratecode-virtual-pure) previously returned true for a given entity/property pair. Just like the [CodeGenModule::generateCode method](https://github.com/jsoysouvanh/Kodgen/wiki/CodeGenModule#codegenmodulegeneratecode), this method returns a boolean that indicates whether the code generation succeeded or not. The generated code must be appended to the result string passed in 5th parameter. We can access the entity and property information, and safely cast the CodeGenEnv to a more concrete CodeGenEnv type according to the [CodeGenUnit::createCodeGenEnv](https://github.com/jsoysouvanh/Kodgen/wiki/Write-your-own-CodeGenUnit#codegenunitcreatecodegenenv) returned type.
+
+```cpp
+bool generateCode(kodgen::EntityInfo const& entity, kodgen::Property const& property, kodgen::uint8 propertyIndex, kodgen::CodeGenEnv& env, std::string& inout_result) noexcept override
+{
+    inout_result += entity.name + " entity has a " + property.name + " with " + std::to_string(property.arguments.size()) + " arguments.";
+}
+```
 
 ## Add a PropertyCodeGen to a CodeGenModule
 To make a PropertyCodeGen generate code, it must be added to a [[CodeGenModule]] that should itself be registered to a [[CodeGenUnit]]. To add a PropertyCodeGen to a CodeGenModule, [just use the CodeGenModule::addPropertyCodeGen](https://github.com/jsoysouvanh/Kodgen/wiki/CodeGenModule#register-propertycodegen) in the CodeGenModule constructor.
