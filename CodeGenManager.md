@@ -3,3 +3,4 @@ Just like the FileParser class, the CodeGenManager class is to use as-is (no inh
 
 ## Index
 - [[CodeGenManager settings]]
+- [[Start code generation]]
