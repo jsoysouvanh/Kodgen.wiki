@@ -15,7 +15,7 @@ kodgen::DefaultLogger logger;
 //FileParser
 kodgen::FileParser fileParser;
 fileParser.logger = &logger;
-//Setup your file parser here
+//Setup the FileParser here
 
 //CodeGenUnit
 ExampleCodeGenUnit codeGenUnit;
@@ -29,6 +29,7 @@ codeGenUnit.addModule(codeGenModule);
 //CodeGenMgr
 kodgen::CodeGenManager codeGenMgr;
 codeGenMgr.logger = &logger;
+//Setup the CodeGenManager here
 ```
 
 You can kick-off the generation process by calling the CodeGenMgr::run method:
