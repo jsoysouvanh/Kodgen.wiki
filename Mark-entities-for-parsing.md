@@ -62,4 +62,4 @@ enum class Enum() ExampleEnum
 };
 ```
 
-> **Note:** All enum values are parsed by default even when the macro is not used. You can still use the macro to add properties to enum values.
+> **Note:** All enum values contained in a tagged enum are parsed by default even when the macro is not used. You can still use the macro to add properties to enum values.
