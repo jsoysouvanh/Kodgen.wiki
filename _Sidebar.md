@@ -5,6 +5,7 @@
     - [[Mark entities for parsing]]
   - [[CodeGenManager]]
     - [[CodeGenManager settings]]
+    - [[Start code generation]]
   - [[CodeGenUnit]]
     - [[CodeGenUnit settings]]
     - [[Write your own CodeGenUnit]]
