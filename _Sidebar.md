@@ -6,7 +6,3 @@
   - [[CodeGenModule]]
   - [[PropertyCodeGen]]
 - [[Framework extensions]]
-
-- [[Macro code generation]]
-  - [[Setup]]
-  - [[MacroCodeGenUnitSettings]]
