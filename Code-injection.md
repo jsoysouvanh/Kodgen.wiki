@@ -5,7 +5,7 @@ The code injection extension allows a user to generate code to inject in differe
 - At the bottom of a header file (HeaderFileFooter);
 - At the top of a source (.cpp) file (SourceFileHeader);
 
-The [[CodeGenUnit]] will generate 2 files, which must be included respectively in our header and source files.  
+The [[MacroCodeGenUnit]] will generate 2 files, which must be included respectively in our header and source files.  
 To inject the generated code, we would write something like this:
 
 ```cpp
