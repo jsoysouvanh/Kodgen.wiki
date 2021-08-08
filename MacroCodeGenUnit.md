@@ -19,25 +19,60 @@ codeGenUnit.setSettings(settings);
 ```
 
 ### _generatedHeaderFileNamePattern
-The generatedHeaderFileNamePattern allows to define the name of the generated header file according to the original file name. To do so, we just have to insert ##FILENAME## in the pattern, and this part will be replaced by the original file name (without extension). Default value is "##FILENAME##.h.h".
+The generatedHeaderFileNamePattern setting defines the name of generated header files according to their original file name. All ##FILENAME## contained in the pattern will be replaced by the original file name (without extension). Default value is "##FILENAME##.h.h".
 
 ```cpp
 settings.setGeneratedHeaderFileNamePattern("##FILENAME##.generated.h.h");
 ```
 
-For example, if we have a file called "ExampleFile.h" and use it with the pattern "##FILENAME##.generated.h.h, the generated header file will be called "ExampleFile.generated.h.h (to include last in the ExampleFile.h file).
+For example, if we have a file called "Example.h" and use it with the pattern "##FILENAME##.generated.h.h, the generated header file will be called "Example.generated.h.h (to include last in the Example.h file).
 
 ### _generatedSourceFileNamePattern
-The generatedSourceFileNamePattern allows to define the name of the generated source file according to the original file name. To do so, we just have to insert ##FILENAME## in the pattern, and this part will be replaced by the original file name (without extension). Default value is "##FILENAME##.src.h".
+The generatedSourceFileNamePattern setting defines the name of generated source files according to their original file name. All ##FILENAME## contained in the pattern will be replaced by the original file name (without extension). Default value is "##FILENAME##.src.h".
 
 ```cpp
 settings.setGeneratedSourceFileNamePattern("##FILENAME##.generated.src.h");
 ```
 
-For example, if we have a file called "ExampleFile.h" and use it with the pattern "##FILENAME##.generated.src.h, the generated source file will be called "ExampleFile.generated.src.h (to include last in the ExampleFile.cpp file).
+For example, if we have a file called "Example.h" and use it with the pattern "##FILENAME##.generated.src.h, the generated source file will be called "Example.generated.src.h (to include last in the Example.cpp file).
 
 ### _classFooterMacroPattern
-The classFooterMacroPattern allows to define the name of the macro generated for each [marked](Mark-entities-for-parsing) struct and class.
+The classFooterMacroPattern setting defines the name of the macro generated for each [marked](Mark-entities-for-parsing) struct and class. All ##CLASSNAME## and ##CLASSFULLNAME## contained in the pattern will be replaced respectively by the struct/class name and struct/class full name. The full name is composed of the name of each nested entity until the struct or class separated by underscores (see the following example):
+
+```cpp
+//Example.h
+#include "Generated/Example.generated.h.h"
+
+namespace ExampleNamespace Namespace()
+{
+    class Class() Example
+    {
+        //Class content here
+
+        //Insert class generated macro here
+    };
+}
+```
+
+```cpp
+settings.setClassFooterMacroPattern("##CLASSNAME##_GENERATED"); //output Example_GENERATED
+settings.setClassFooterMacroPattern("##CLASSFULLNAME##_GENERATED"); //output ExampleNamespace_Example_GENERATED
+```
+
+> **Note:** ##CLASSFULLNAME## is useful to avoid macro ambiguity between 2 classes having the same name in different namespaces.
 
 ### _headerFileFooterMacroPattern
-TODO
+The headerFileFooterMacroPattern setting defines the name of the macro to insert at the end of each parsed file. All ##FILENAME## contained in the pattern will be replaced by the original file name (without extension). Default value is "File_##FILENAME##_GENERATED".
+
+```cpp
+settings.setHeaderFileFooterMacroPattern("File_##FILENAME##_GENERATED");
+```
+
+```cpp
+//Example.h
+#include "Generated/Example.generated.h.h"
+
+//Write some stuff here
+
+File_Example_GENERATED //Generated header file footer macro
+```
