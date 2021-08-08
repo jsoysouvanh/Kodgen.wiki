@@ -75,22 +75,64 @@ bool postGenerateCode(kodgen::EntityInfo const* entity, kodgen::MacroCodeGenEnv&
 ```
 
 ### generateHeaderFileHeaderCode
-This method generates code for the given entity in the HeaderFileHeader location.
+This method generates code for the given entity in the HeaderFileHeader location.  
+Check the [CodeGenModule::generateCode method documentation](CodeGenModule#codegenmodulegeneratecode) for more info on the returned value.
+
+```cpp
+kodgen::ETraversalBehaviour generateHeaderFileHeaderCode(kodgen::EntityInfo const* entity, kodgen::MacroCodeGenEnv& env, std::string& inout_result) noexcept override
+{
+    //Generate some code here by appending it to inout_result
+    return kodgen::ETraversalBehaviour::Recurse;
+}
+```
+
 ### generateClassFooterCode
+This method generates code for the given entity in the ClassFooter location.  
+Check the [CodeGenModule::generateCode method documentation](CodeGenModule#codegenmodulegeneratecode) for more info on the returned value.
+
+```cpp
+kodgen::ETraversalBehaviour generateClassFooterCode(kodgen::EntityInfo const* entity, kodgen::MacroCodeGenEnv& env, std::string& inout_result) noexcept override
+{
+    //Generate some code here by appending it to inout_result
+    return kodgen::ETraversalBehaviour::Recurse;
+}
+```
+
 ### generateHeaderFileFooterCode
+This method generates code for the given entity in the HeaderFileFooter location.  
+Check the [CodeGenModule::generateCode method documentation](CodeGenModule#codegenmodulegeneratecode) for more info on the returned value.
+
+```cpp
+kodgen::ETraversalBehaviour generateHeaderFileFooterCode(kodgen::EntityInfo const* entity, kodgen::MacroCodeGenEnv& env, std::string& inout_result) noexcept override
+{
+    //Generate some code here by appending it to inout_result
+    return kodgen::ETraversalBehaviour::Recurse;
+}
+```
+
 ### generateSourceFileHeaderCode
+This method generates code for the given entity in the SourceFileHeader location.  
+Check the [CodeGenModule::generateCode method documentation](CodeGenModule#codegenmodulegeneratecode) for more info on the returned value.
+
+```cpp
+kodgen::ETraversalBehaviour generateSourceFileHeaderCode(kodgen::EntityInfo const* entity, kodgen::MacroCodeGenEnv& env, std::string& inout_result) noexcept override
+{
+    //Generate some code here by appending it to inout_result
+    return kodgen::ETraversalBehaviour::Recurse;
+}
+```
 
 ## Tips
 ### Tip 1
 You can use the MacroCodeGenEnv::getSeparator() method to insert spaces and generate human-readable (and more easily debuggable) code. It basically returns a backspace or backspace + \ depending on the generation location (if the code is generated in a macro, backspace + \ is returned).
 
 ```cpp
-kodgen::ETraversalBehaviour MacroCodeGenModule::generateClassFooterCode(kodgen::EntityInfo const* /* entity */, kodgen::MacroCodeGenEnv& /* env */, std::string& inout_result) noexcept
+kodgen::ETraversalBehaviour generateClassFooterCode(kodgen::EntityInfo const* entity, kodgen::MacroCodeGenEnv& env, std::string& inout_result) noexcept override
 {
     inout_result += "void someFunction(){}";
     inout_result += "void someFunction2(){}";
 
-    return ETraversalBehaviour::Recurse;
+    return kodgen::ETraversalBehaviour::Recurse;
 }
 ```
 
@@ -104,12 +146,12 @@ The above would generate something like:
 Now, if we decide to use separators:
 
 ```cpp
-kodgen::ETraversalBehaviour MacroCodeGenModule::generateClassFooterCode(kodgen::EntityInfo const* /* entity */, kodgen::MacroCodeGenEnv& env , std::string& inout_result) noexcept
+kodgen::ETraversalBehaviour generateClassFooterCode(kodgen::EntityInfo const* entity, kodgen::MacroCodeGenEnv& env , std::string& inout_result) noexcept override
 {
     inout_result += "void someFunction(){}" + env.getSeparator();
     inout_result += "void someFunction2(){}";
 
-    return ETraversalBehaviour::Recurse;
+    return kodgen::ETraversalBehaviour::Recurse;
 }
 ```
 
