@@ -1,4 +1,3 @@
-## Introduction
 The code injection extension allows a user to generate code to inject in different locations of the parsed C++ source code. The code is generated inside macros that are used in the parsed files. It is possible to generate and inject code in 4 different locations:
 - At the top of a header file (HeaderFileHeader);
 - In a class or struct (ClassFooter);
