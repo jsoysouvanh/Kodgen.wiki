@@ -9,7 +9,7 @@
 The MacroCodeGenUnit class is a CodeGenUnit implementation used to generate code to inject into your C++ files. It takes [MacroCodeGenUnitSettings](#macrocodegenunitsettings) instead of standard CodeGenUnitSettings and only accepts [[MacroCodeGenModule]].
 
 ## MacroCodeGenUnitSettings
-The MacroCodeGenUnitSettings inherits the [CodeGenUnitSettings](#CodeGenUnit settings) settings, and introduce 4 more settings. We can assign MacroCodeGenUnitSettings to a MacroCodeGenUnit using the setSettings method:
+The MacroCodeGenUnitSettings inherits the [CodeGenUnitSettings](CodeGenUnit-settings) settings, and introduce 4 more settings. We can assign MacroCodeGenUnitSettings to a MacroCodeGenUnit using the setSettings method:
 
 ```cpp
 kodgen::MacroCodeGenUnit codeGenUnit;
