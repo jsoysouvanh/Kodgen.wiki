@@ -1,4 +1,3 @@
-- [Introduction](#introduction)
 - [CodeGenUnitSettings](#codegenunitsettings)
   - [_outputDirectory](#codegenunitsettings_outputdirectory)
 - [Load settings from a TOML file](#load-settings-from-a-toml-file)
