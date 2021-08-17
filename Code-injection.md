@@ -14,21 +14,21 @@ To inject the generated code, we would write something like this:
 //Add any include here
 
 //At the end, include the generated header file
-#include "Generated/Example.h.h" //Code for the "top of a header file" location is injected here
+#include "Generated/Example.h.h" //Code for the HeaderFileHeader location is injected here
 
 class Class() Example
 {
-    Example_GENERATED //Code for the "class or struct" location is injected here
+    Example_GENERATED //Code for the ClassFooter location is injected here
 };
 
-File_Example_GENERATED //Code for the "bottom of a header file" location is injected here
+File_Example_GENERATED //Code for the HeaderFileFooter location is injected here
 ```
 
 ```cpp
 //Example.cpp
 //Add any include here
 
-#include "Generated/Example.src.h" //Code for the "top of a source file" location is injected here
+#include "Generated/Example.src.h" //Code for the SourceFileHeader location is injected here
 //This generated file already includes Example.h so we don't have to write it
 ```
 > **Note:** To lighten our files, it is possible to omit the generated ClassFooter macro, HeaderFileFooter macro, and the SourceFileHeader file include if we know they don't contain any generated code. However, we will need to add the macros/file includes if code is generated for these locations later on.
