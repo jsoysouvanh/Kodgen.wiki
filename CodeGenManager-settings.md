@@ -146,7 +146,7 @@ For the example, let's see how [previously presented settings](#example) would l
 
 ```toml
 [CodeGenManagerSettings]
-supportedExtensions = [".h"]
+supportedFileExtensions = [".h"]
 
 toProcessDirectories = [
 '''include'''
