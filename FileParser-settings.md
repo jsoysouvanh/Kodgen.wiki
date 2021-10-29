@@ -103,7 +103,7 @@ Characters used to start and end arguments of a property. Default values are '('
 
 ```cpp
 settings.propertyParsingSettings.argumentSeparator[0] = '(';
-settings.propertyParsingSettings.argumentSeparator[0] = ')';
+settings.propertyParsingSettings.argumentSeparator[1] = ')';
 ```
 
 With the above settings, you can now attach properties to entities like so:
