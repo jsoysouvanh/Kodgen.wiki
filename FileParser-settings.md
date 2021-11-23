@@ -3,7 +3,7 @@
   - [_projectIncludeDirectories](#parsingsettings_projectincludedirectories)
   - [_compilerExeName](#parsingsettings_compilerexename)
 - [Optional settings](#optional-settings)
-  - [shouldParseAllEntities](#parsingsettingsshouldparseallentities)
+  - [shouldParseAll[EntityKind]](#parsingsettingsshouldparseallentitykind)
   - [shouldAbortParsingOnFirstError](#parsingsettingsshouldabortparsingonfirsterror)
   - [shouldLogDiagnostic](#parsingsettingsshouldlogdiagnostic)
   - [propertyParsingSettings.[EntityKind]MacroName](#parsingsettingspropertyparsingsettingsentitykindmacroname)
@@ -45,12 +45,13 @@ settings.setCompilerExeName("clang++");
 > **Note:** If you set "msvc", make sure that vswhere.exe is located next to the generator executable.
 
 ## Optional settings
-### ParsingSettings::shouldParseAllEntities
+### ParsingSettings::shouldParseAll[EntityKind]
 
-Define whether all C++ entities contained in parsed files should be added to the result data structure or not. Note that parsing will take more time with this value to true. Default value is false.
+Define whether all C++ entities of a given kind should be added to the result data structure or not. Default value is false for all entities except enum values.
 
 ```cpp
-settings.shouldParseAllEntities = true;
+shouldParseAllNamespaces = false
+shouldParseAllEnumValues = true
 ```
 
 ### ParsingSettings::shouldAbortParsingOnFirstError
