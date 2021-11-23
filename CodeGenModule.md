@@ -3,9 +3,10 @@
 - [Register PropertyCodeGen](#register-propertycodegen)
 - [Override methods](#override-methods)
   - [clone](#codegenmoduleclone)
-  - [initialize](#codegenmoduleinitialize)
+  - [initialGenerateCode](#codegenmoduleinitialgeneratecode)
+  - [finalGenerateCode](#codegenmodulefinalgeneratecode)
   - [getGenerationOrder](#codegenmodulegetgenerationorder)
-  - [generateCode](#codegenmodulegeneratecode)
+  - [generateCodeForEntity](#codegenmodulegeneratecodeforentity)
 - [Add a CodeGenModule to a CodeGenUnit](#add-a-codegenmodule-to-a-codegenunit)
 
 ## Introduction
@@ -53,8 +54,6 @@ class ExampleCodeGenModule : public kodgen::CodeGenModule
 ```
 
 ## Override methods
-There are 4 methods we can override, including 1 that **MUST** be overridden.
-
 ### CodeGenModule::clone
 The CodeGenModule class implements the ICloneable interface, used to make clones of a module and let each clone run on a different thread. The implementation is as simple as writing:
 
@@ -68,50 +67,70 @@ ICloneable* clone() const noexcept override
 We just have to define the copy constructor if there is anything that is not trivially copiable.  
 If our CodeGenModule contains one or more [[PropertyCodeGen]] as well, make sure the copy adds its own [[PropertyCodeGen]] references as specified in the [Register PropertyCodeGen section](#register-propertycodegen).
 
-### CodeGenModule::initialize
-The initialize method is called by the [CodeGenUnit::preGenerateCode](https://github.com/jsoysouvanh/Kodgen/wiki/Write-your-own-CodeGenUnit#codegenunitpregeneratecode) method. It is used to initialize the module before the generation starts. The base implementation also propagates the initialization call to registered [[PropertyCodeGen]], so **we must make sure to call the base implementation if we override the method.** The method returns true if the initialization has been completed successfully, else false (in which case the generation process for the running CodeGenUnit is aborted).
+### CodeGenModule::getGenerationOrder
+The getGenerationOrder method returns an integer defining in which order different code generation modules should execute. Modules with a low generation order will execute first, and modules with a high generation order will execute last. Modules having the same generation order value will execute in an undefined order. The default value is 0, so you don't need to override this method if the generation order for your module doesn't matter. However, it can be useful if you want your module to run before or after another known module.
 
 ```cpp
-bool initialize(kodgen::CodeGenEnv& env) noexcept override
+kodgen::int32 getGenerationOrder() const noexcept override
 {
-    if (kodgen::CodeGenModule::initialize(env))
+    //initialGenerateCode, generateCodeForEntity and finalGenerateCode for this class will run after default modules
+    return 1;
+}
+```
+
+### CodeGenModule::initialGenerateCode
+The **initialGenerateCode** method is called once at the very beginning of the generation process. It can be used to generate code that needs to be included only once per file. You can also use this method to check that the generation settings for your code gen module is valid. If it's not, return false, in which case the generation process for the running CodeGenUnit is aborted. Try to log an explicit error that contains the reason of abort:
+
+```cpp
+bool initialGenerateCode(CodeGenEnv& env, std::string& inout_result) noexcept override
+{
+    if (/* all settings are correct */)
     {
-        //Initialize stuff here
-        //Return true if initialization has been completed successfully, else false
+        //Generate some code...
+        inout_result += "Start generating code...";
+
         return true;
     }
+
+    if (env.getLogger() != nullptr)
+        env.getLogger()->log("Explicit error description.", kodgen::ILogger::ELogSeverity::Error);
 
     return false;
 }
 ```
 
-### CodeGenModule::getGenerationOrder
-The getGenerationOrder method returns an integer defining in which order different code generation modules should execute. Modules with a low generation order will execute first, and modules with a high generation order will execute last. Modules having the same generation order value will execute in an undefined order. The default value is 0, so we don't need to override this method if the generation order for our module doesn't matter. However, it can be useful if we want our module to run before or after another known module.
+### CodeGenModule::finalGenerateCode
+The **finalGenerateCode** method is called once after **generateCodeForEntity** has been called on each entity of the parsed file. You can return false to abort code generation if anything is wrong. Try to log an explicit error that contains the reason of abort:
 
 ```cpp
-kodgen::int32 getGenerationOrder() const noexcept override
+bool finalGenerateCode(CodeGenEnv& env, std::string& inout_result) noexcept override
 {
-    //initialize and generateCode for this class will run after default modules
-    return 1;
+    if (/* something went wrong */)
+    {
+        if (env.getLogger() != nullptr)
+            env.getLogger()->log("Explicit error description.", kodgen::ILogger::ELogSeverity::Error);
+
+        return false;
+    }
+        
+    //Generate some final code...
+    inout_result += "End code generation.";
+
+    return true;
 }
 ```
 
-### CodeGenModule::generateCode
-The generateCode method is the main method that generates code in a module. The code generated for the passed entity and environment must be appended to the 3rd string parameter. The base implementation calls the generateCode method on the registered [[PropertyCodeGen]] so **we must make sure to call the base implementation as well**:
+### CodeGenModule::generateCodeForEntity
+The generateCodeForEntity method is called for each parsed entity. The code generated for the passed entity and environment must be appended to the inout_result parameter:
 
 ```cpp
-#include <Kodgen/CodeGen/CodeGenHelpers.h>
-
-kodgen::ETraversalBehaviour generateCode(kodgen::EntityInfo const* entity, kodgen::CodeGenEnv& env, std::string& inout_result) noexcept override
+kodgen::ETraversalBehaviour generateCodeForEntity(kodgen::EntityInfo const& entity, kodgen::CodeGenEnv& env, std::string& inout_result) noexcept override
 {
-    //Run the registered PropertyCodeGen first
-    kodgen::ETraversalBehaviour result = kodgen::CodeGenModule::generateCode(entity, env, inout_result);
-
     //Generate some code
-    inout_result += "Add the entity " + entity->name + " to the generated code";
+    inout_result += "Add the entity " + entity.name + " to the generated code";
 
     //Return the combination of this method result + the base method result
-    return CodeGenHelpers::combineTraversalBehaviours(result, kodgen::ETraversalBehaviour::Recurse);
+    return kodgen::ETraversalBehaviour::Recurse;
 }
 ```
 
@@ -133,41 +152,38 @@ File Foo.h
 └─ Class Class3
 ```
 
-We have here a file containing 2 namespaces and 1 class. 2 classes Class1 and Class2 are defined in the first namespace. Each of these 2 classes contains a bunch of fields and methods. The CodeGenUnit will first call CodeGenModule::generateCode with the first entity under file level, ExampleNamespace1. Then, depending on the returned ETraversalBehaviour value, the next entity will be picked differently:
-- **Recurse:** Pick the first children of the current entity if any. If there are no children, pick the next entity at the same AST level. In our case, Class1 is the first child of the ExampleNamespace1 entity, so the next CodeGenModule::generateCode call will be fed with the Class1 entity;
-- **Continue:** Pick the next entity at the same AST level. In our case, ExampleNamespace2 is the next entity, so the next CodeGenModule::generateCode call will be fed with the ExampleNamespace2 entity;
+We have here a file containing 2 namespaces and 1 class. 2 classes Class1 and Class2 are defined in the first namespace. Each of these 2 classes contains a bunch of fields and methods. The CodeGenUnit will first call CodeGenModule::generateCodeForEntity with the first entity under file level, ExampleNamespace1. Then, depending on the returned ETraversalBehaviour value, the next entity will be picked differently:
+- **Recurse:** Pick the first children of the current entity if any. If there are no children, pick the next entity at the same AST level. In our case, Class1 is the first child of the ExampleNamespace1 entity, so the next CodeGenModule::generateCodeForEntity call will be fed with the Class1 entity;
+- **Continue:** Pick the next entity at the same AST level. In our case, ExampleNamespace2 is the next entity, so the next CodeGenModule::generateCodeForEntity call will be fed with the ExampleNamespace2 entity;
 - **Break:** Pick the next entity **of a different kind** at the same AST level. In our case, ExampleNamespace2 is skipped because it is a namespace just like the processed entity (ExampleNamespace1), so we jump to Class3;
-- **AbortWithSuccess:** Terminate the traversal of the AST with success. CodeGenModule::generateCode will not be called anymore by the CodeGenUnit until the generation for a new file begins;
-- **AbortWithFailure:** Terminate the traversal of the AST and abort the code generation process for the current generation unit because something went wrong;   
+- **AbortWithSuccess:** Terminate the traversal of the AST with success. CodeGenModule::generateCodeForEntity will not be called anymore by the CodeGenUnit until the generation for a new file begins;
+- **AbortWithFailure:** Terminate the traversal of the AST and abort the code generation process for the current generation unit because something went wrong;
 
 If we want to make a module that only generates code for structs and classes (including nested ones), we could write something like this:
 
 ```cpp
-kodgen::ETraversalBehaviour generateCode(kodgen::EntityInfo const* entity, kodgen::CodeGenEnv& env, std::string& inout_result) noexcept override
+kodgen::ETraversalBehaviour generateCodeForEntity(kodgen::EntityInfo const& entity, kodgen::CodeGenEnv& env, std::string& inout_result) noexcept override
 {
-    //Run the registered PropertyCodeGen first
-    kodgen::ETraversalBehaviour result = kodgen::CodeGenModule::generateCode(entity, env, inout_result);
-
-    if (entity->entityType == EEntityType::Namespace)
+    if (entity.entityType == kodgen::EEntityType::Namespace)
     {
         //Don't generate code but recurse to get nested classes/structs
-        return CodeGenHelpers::combineTraversalBehaviours(result, ETraversalBehaviour::Recurse);
+        return kodgen::ETraversalBehaviour::Recurse;
     }
-    else if (entity->entityType == EEntityType::Class || entity->entityType == EEntityType::Struct)
+    else if (entity.entityType == kodgen::EEntityType::Class || entity.entityType == kodgen::EEntityType::Struct)
     {
         //Generate code here
 
         //Recurse to make sure we catch nested classes and structs as well
-        return CodeGenHelpers::combineTraversalBehaviours(result, ETraversalBehaviour::Recurse);
+        return kodgen::ETraversalBehaviour::Recurse;
     }
     else
     {
         //Skip all entities until we get to a new namespace or struct/class
-        return CodeGenHelpers::combineTraversalBehaviours(result, ETraversalBehaviour::Break);
+        return kodgen::ETraversalBehaviour::Break;
     }
 }
 ```
-> **Note:** If the module contains PropertyCodeGen, they won't run on skipped entities. Make sure that the module doesn't return a ETraversalBehaviour value that might skip entities with attached PropertyCodeGen. If you are not sure, just return ETraversalBehaviour::Recurse all the time and only generate code when you want to.
+> **Note:** If you are not sure what you should return, just return ETraversalBehaviour::Recurse all the time and only generate code when you want to.
 
 ## Add a CodeGenModule to a CodeGenUnit
 Once our CodeGenModule class is ready, we need to register it to a [[CodeGenUnit]] instance to make it run and generate code. For that, you just have to use the CodeGenUnit::addModule method:
