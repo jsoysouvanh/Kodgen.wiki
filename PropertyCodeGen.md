@@ -93,7 +93,7 @@ bool initialGenerateCode(kodgen::CodeGenEnv& env, std::string& inout_result) noe
 ```
 
 ### finalGenerateCode
-The `finalGenerateCode` method is called once after `generateCodeForEntity` has been called on each eligible entity of the parsed file. You can return false to abort code generation if anything is wrong. Try to log an explicit error that contains the reason of abort:
+The `finalGenerateCode` method is called once after `generateCodeForEntity` has been called on each eligible entity/property pair of the parsed file. You can return false to abort code generation if anything is wrong. Try to log an explicit error that contains the reason of abort:
 
 ```cpp
 bool finalGenerateCode(kodgen::CodeGenEnv& env, std::string& inout_result) noexcept override

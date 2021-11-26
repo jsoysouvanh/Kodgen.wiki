@@ -6,10 +6,10 @@
   - [finalGenerateCode](#finalgeneratecode)
   - [preGenerateCodeForEntity](#pregeneratecodeforentity)
   - [postGenerateCodeForEntity](#postgeneratecodeforentity)
-  - [generateHeaderFileHeaderCode](#generateheaderfileheadercode)
-  - [generateClassFooterCode](#generateclassfootercode)
-  - [generateHeaderFileFooterCode](#generateheaderfilefootercode)
-  - [generateSourceFileHeaderCode](#generatesourcefileheadercode)
+  - [generateHeaderFileHeaderCodeForEntity](#generateheaderfileheadercodeforentity)
+  - [generateClassFooterCodeForEntity](#generateclassfootercodeforentity)
+  - [generateHeaderFileFooterCodeForEntity](#generateheaderfilefootercodeforentity)
+  - [generateSourceFileHeaderCodeForEntity](#generatesourcefileheadercodeforentity)
 - [Tips](#tips)
 
 ## Introduction
@@ -34,10 +34,10 @@ class ExampleCGM : public kodgen::MacroCodeGenModule
 [Same as CodeGenModule::getGenerationOrder](CodeGenModule#codegenmodulegetgenerationorder).
 
 ### initialGenerateCode
-The initialGenerateCode method is sealed in the **MacroCodeGenModule** implementation. Instead, 3 methods are called once to initially generate code in each location:
-  - initialGenerateHeaderFileHeaderCode
-  - initialGenerateHeaderFileFooterCode
-  - initialGenerateSourceFileHeaderCode
+The `initialGenerateCode` method is sealed in the `MacroCodeGenModule` implementation. Instead, 3 methods are called once to initially generate code in each location:
+  - `initialGenerateHeaderFileHeaderCode`
+  - `initialGenerateHeaderFileFooterCode`
+  - `initialGenerateSourceFileHeaderCode`
 
 ```cpp
 bool initialGenerateHeaderFileHeaderCode(kodgen::MacroCodeGenEnv& env, std::string& inout_result) noexcept override
@@ -50,10 +50,10 @@ bool initialGenerateHeaderFileHeaderCode(kodgen::MacroCodeGenEnv& env, std::stri
 ```
 
 ### finalGenerateCode
-The finalGenerateCode method is sealed in the **MacroCodeGenModule** implementation. Instead, 3 methods are called once to generate code in each location:
-  - finalGenerateHeaderFileHeaderCode
-  - finalGenerateHeaderFileFooterCode
-  - finalGenerateSourceFileHeaderCode
+The `finalGenerateCode` method is sealed in the `MacroCodeGenModule` implementation. Instead, 3 methods are called once to generate code in each location:
+  - `finalGenerateHeaderFileHeaderCode`
+  - `finalGenerateHeaderFileFooterCode`
+  - `finalGenerateSourceFileHeaderCode`
 
 ```cpp
 bool finalGenerateHeaderFileHeaderCode(kodgen::MacroCodeGenEnv& env, std::string& inout_result) noexcept override
@@ -66,7 +66,7 @@ bool finalGenerateHeaderFileHeaderCode(kodgen::MacroCodeGenEnv& env, std::string
 ```
 
 ### preGenerateCodeForEntity
-Called once before generating code for each entity. Returns false to abort the code generation for the running CodeGenUnit.
+Called once before generating code for each entity. Returns false to abort the code generation for the running `CodeGenUnit`.
 
 ```cpp
 bool preGenerateCodeForEntity(kodgen::EntityInfo const& entity, kodgen::MacroCodeGenEnv& data) noexcept override
@@ -77,7 +77,7 @@ bool preGenerateCodeForEntity(kodgen::EntityInfo const& entity, kodgen::MacroCod
 ```
 
 ### postGenerateCodeForEntity
-Called once after generating code for each entity. Returns false to abort the code generation for the running CodeGenUnit.
+Called once after generating code for each entity. Returns false to abort the code generation for the running `CodeGenUnit`.
 
 ```cpp
 bool postGenerateCodeForEntity(kodgen::EntityInfo const& entity, kodgen::MacroCodeGenEnv& data) noexcept override
@@ -89,7 +89,7 @@ bool postGenerateCodeForEntity(kodgen::EntityInfo const& entity, kodgen::MacroCo
 
 ### generateHeaderFileHeaderCodeForEntity
 This method generates code for the given entity in the HeaderFileHeader location.  
-Check the [CodeGenModule::generateCodeForEntity method documentation](CodeGenModule#codegenmodulegeneratecodeforentity) for more info on the returned value.
+Check the [CodeGenModule::generateCodeForEntity method documentation](CodeGenModule#generatecodeforentity) for more info on the returned value.
 
 ```cpp
 kodgen::ETraversalBehaviour generateHeaderFileHeaderCodeForEntity(kodgen::EntityInfo const& entity, kodgen::MacroCodeGenEnv& env, std::string& inout_result) noexcept override
@@ -101,7 +101,7 @@ kodgen::ETraversalBehaviour generateHeaderFileHeaderCodeForEntity(kodgen::Entity
 
 ### generateClassFooterCodeForEntity
 This method generates code for the given entity in the ClassFooter location.  
-Check the [CodeGenModule::generateCodeForEntity method documentation](CodeGenModule#codegenmodulegeneratecodeforentity) for more info on the returned value.
+Check the [CodeGenModule::generateCodeForEntity method documentation](CodeGenModule#generatecodeforentity) for more info on the returned value.
 
 ```cpp
 kodgen::ETraversalBehaviour generateClassFooterCodeForEntity(kodgen::EntityInfo const& entity, kodgen::MacroCodeGenEnv& env, std::string& inout_result) noexcept override
@@ -113,7 +113,7 @@ kodgen::ETraversalBehaviour generateClassFooterCodeForEntity(kodgen::EntityInfo 
 
 ### generateHeaderFileFooterCodeForEntity
 This method generates code for the given entity in the HeaderFileFooter location.  
-Check the [CodeGenModule::generateCodeForEntity method documentation](CodeGenModule#codegenmodulegeneratecodeforentity) for more info on the returned value.
+Check the [CodeGenModule::generateCodeForEntity method documentation](CodeGenModule#generatecodeforentity) for more info on the returned value.
 
 ```cpp
 kodgen::ETraversalBehaviour generateHeaderFileFooterCodeForEntity(kodgen::EntityInfo const& entity, kodgen::MacroCodeGenEnv& env, std::string& inout_result) noexcept override

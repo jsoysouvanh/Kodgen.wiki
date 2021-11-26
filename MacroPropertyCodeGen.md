@@ -1,21 +1,23 @@
-- [Create a MacroCodePropertyGen]()
+- [Create a MacroCodePropertyGen](#create-a-macropropertycodegen)
 - [Override methods](#override-methods)
-  - [initialize](#initialize)
+  - [getGenerationOrder](#getgenerationorder)
   - [shouldGenerateCode](#shouldgeneratecode)
-  - [preGenerateCode](#pregeneratecode)
-  - [postGenerateCode](#postgeneratecode)
-  - [generateHeaderFileHeaderCode](#generateheaderfileheadercode)
-  - [generateClassFooterCode](#generateclassfootercode)
-  - [generateHeaderFileFooterCode](#generateheaderfilefootercode)
-  - [generateSourceFileHeaderCode](#generatesourcefileheadercode)
+  - [initialGenerateCode](#initialgeneratecode)
+  - [finalGenerateCode](#finalgeneratecode)
+  - [preGenerateCodeForEntity](#pregeneratecodeforentity)
+  - [postGenerateCodeForEntity](#postgeneratecodeforentity)
+  - [generateHeaderFileHeaderCodeForEntity](#generateheaderfileheadercodeforentity)
+  - [generateClassFooterCodeForEntity](#generateclassfootercodeforentity)
+  - [generateHeaderFileFooterCodeForEntity](#generateheaderfilefootercodeforentity)
+  - [generateSourceFileHeaderCodeForEntity](#generatesourcefileheadercodeforentity)
 - [Tips](#tips)
 
 ## Introduction
-The MacroPropertyCodeGen inherits from [the PropertyCodeGen class](PropertyCodeGen).
+The `MacroPropertyCodeGen` inherits from the [PropertyCodeGen class](PropertyCodeGen).
 
 
 ## Create a MacroPropertyCodeGen
-To create a new MacroPropertyCodeGen, you must inherit from MacroPropertyCodeGen instead of PropertyCodeGen:
+To create a new `MacroPropertyCodeGen`, you must inherit from `MacroPropertyCodeGen` instead of `PropertyCodeGen`:
 
 ```cpp
 #include <Kodgen/CodeGen/Macro/MacroPropertyCodeGen.h>
@@ -26,90 +28,104 @@ class ExamplePCG : public kodgen::MacroPropertyCodeGen
 ```
 
 ## Override methods
-Note that the [PropertyCodeGen::generateCode method](PropertyCodeGen#propertycodegengeneratecode-virtual-pure) is sealed (final), so we must override the other methods to generate code.
-
-### initialize
-[Same as PropertyCodeGen::initialize](PropertyCodeGen#propertycodegeninitialize).  
-However, make sure you call the MacroPropertyCodeGen base implementation instead of the PropertyCodeGen's one:
-
-```cpp
-bool initialize(kodgen::CodeGenEnv& env) noexcept override
-{
-    if (kodgen::MacroPropertyCodeGen::initialize(env))
-    {
-        //Initialize stuff here
-        //Return true if initialization has been completed successfully, else false
-        return true;
-    }
-
-    return false;
-}
-```
+### getGenerationOrder
+[Same as PropertyCodeGen::getGenerationOrder](PropertyCodeGen#getgenerationorder).
 
 ### shouldGenerateCode
-[Same as PropertyCodeGen::shouldGenerateCode](PropertyCodeGen#propertycodegenshouldgeneratecode-virtual-pure).  
-The method is virtual pure so it must be overridden.
+[Same as PropertyCodeGen::shouldGenerateCode](PropertyCodeGen#shouldgeneratecode).
 
-### preGenerateCode
-Called once before generating code for an eligible entity. Returns false to abort the code generation for the running CodeGenUnit.
+### initialGenerateCode
+The `initialGenerateCode` method is sealed in the `MacroPropertyCodeGen` implementation. Instead, 3 methods are called once to initially generate code in each location:
+  - `initialGenerateHeaderFileHeaderCode`
+  - `initialGenerateHeaderFileFooterCode`
+  - `initialGenerateSourceFileHeaderCode`
 
 ```cpp
-bool preGenerateCode(kodgen::EntityInfo const& entity, kodgen::Property const& property, kodgen::uint8 propertyIndex, kodgen::MacroCodeGenEnv& env) noexcept override
+bool initialGenerateHeaderFileHeaderCode(kodgen::MacroCodeGenEnv& env, std::string& inout_result) noexcept override
+{
+    //Generate code at the beginning of the generated header file header
+    //...
+
+    return true;
+}
+```
+
+### finalGenerateCode
+The `finalGenerateCode` method is sealed in the `MacroPropertyCodeGen` implementation. Instead, 3 methods are called once to generate code in each location:
+  - `finalGenerateHeaderFileHeaderCode`
+  - `finalGenerateHeaderFileFooterCode`
+  - `finalGenerateSourceFileHeaderCode`
+
+```cpp
+bool finalGenerateHeaderFileHeaderCode(kodgen::MacroCodeGenEnv& env, std::string& inout_result) noexcept override
+{
+    //Generate code at the end of the generated header file header
+    //...
+
+    return true;
+}
+```
+
+### preGenerateCodeForEntity
+Called once before generating code for an eligible entity/property pair. Returns false to abort the code generation for the running `CodeGenUnit`.
+
+```cpp
+bool preGenerateCodeForEntity(kodgen::EntityInfo const& entity, kodgen::Property const& property, kodgen::uint8 propertyIndex, kodgen::MacroCodeGenEnv& env) noexcept override
 {
     //Do some stuff
     return true; //return false if you want to abort the code generation for the running unit
 }
 ```
 
-### postGenerateCode
-Called once after generating code for an entity. Returns false to abort the code generation for the running CodeGenUnit.
+### postGenerateCodeForEntity
+Called once after generating code for an entity/property pair. Returns false to abort the code generation for the running CodeGenUnit.
 
 ```cpp
-bool preGenerateCode(kodgen::EntityInfo const& entity, kodgen::Property const& property, kodgen::uint8 propertyIndex, kodgen::MacroCodeGenEnv& env) noexcept override
+bool preGenerateCodeForEntity(kodgen::EntityInfo const& entity, kodgen::Property const& property, kodgen::uint8 propertyIndex, kodgen::MacroCodeGenEnv& env) noexcept override
 {
     //Do some stuff
     return true; //return false if you want to abort the code generation for the running unit
 }
 ```
 
-### generateHeaderFileHeaderCode
+### generateHeaderFileHeaderCodeForEntity
 This method generates code for the attached entity in the HeaderFileHeader location ([see this section for more info about code generation locations](Code-injection)). Returns false to abort the code generation for the running CodeGenUnit.
 
 ```cpp
-bool generateHeaderFileHeaderCode(kodgen::EntityInfo const& entity, kodgen::Property const& property, kodgen::uint8 propertyIndex, kodgen::MacroCodeGenEnv& env, std::string& inout_result) noexcept override
+bool generateHeaderFileHeaderCodeForEntity(kodgen::EntityInfo const& entity, kodgen::Property const& property, kodgen::uint8 propertyIndex, kodgen::MacroCodeGenEnv& env, std::string& inout_result) noexcept override
 {
     //TODO: Append generated code to inout_result here
     return true; //or return false if failure + abort
 }
 ```
 
-### generateClassFooterCode
+### generateClassFooterCodeForEntity
 This method generates code for the attached entity in the ClassFooter location ([see this section for more info about code generation locations](Code-injection)). Note that this method is called only for properties attached to structs, classes, or struct/class nested entities. Returns false to abort the code generation for the running CodeGenUnit.
 
 ```cpp
-bool generateClassFooterCode(kodgen::EntityInfo const& entity, kodgen::Property const& property, kodgen::uint8 propertyIndex, kodgen::MacroCodeGenEnv& env, std::string& inout_result) noexcept override
+bool generateClassFooterCodeForEntity(kodgen::EntityInfo const& entity, kodgen::Property const& property, kodgen::uint8 propertyIndex, kodgen::MacroCodeGenEnv& env, std::string& inout_result) noexcept override
 {
     //TODO: Append generated code to inout_result here
     return true; //or return false if failure + abort
 }
 ```
 
-### generateHeaderFileFooterCode
+### generateHeaderFileFooterCodeForEntity
 This method generates code for the attached entity in the HeaderFileFooter location ([see this section for more info about code generation locations](Code-injection)). Returns false to abort the code generation for the running CodeGenUnit.
 
 ```cpp
-bool generateHeaderFileFooterCode(kodgen::EntityInfo const& entity, kodgen::Property const& property, kodgen::uint8 propertyIndex, kodgen::MacroCodeGenEnv& env, std::string& inout_result) noexcept override
+bool generateHeaderFileFooterCodeForEntity(kodgen::EntityInfo const& entity, kodgen::Property const& property, kodgen::uint8 propertyIndex, kodgen::MacroCodeGenEnv& env, std::string& inout_result) noexcept override
 {
     //TODO: Append generated code to inout_result here
     return true; //or return false if failure + abort
 }
 ```
 
-### generateSourceFileHeaderCode
+### generateSourceFileHeaderCodeForEntity
 This method generates code for the attached entity in the SourceFileHeader location ([see this section for more info about code generation locations](Code-injection)). Returns false to abort the code generation for the running CodeGenUnit.
 
 ```cpp
-bool generateSourceFileHeaderCode(kodgen::EntityInfo const& entity, kodgen::Property const& property, kodgen::uint8 propertyIndex, kodgen::MacroCodeGenEnv& env, std::string& inout_result) noexcept override
+bool generateSourceFileHeaderCodeForEntity(kodgen::EntityInfo const& entity, kodgen::Property const& property, kodgen::uint8 propertyIndex, kodgen::MacroCodeGenEnv& env, std::string& inout_result) noexcept override
 {
     //TODO: Append generated code to inout_result here
     return true; //or return false if failure + abort
