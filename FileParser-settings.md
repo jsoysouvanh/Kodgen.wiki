@@ -3,6 +3,7 @@
   - [_projectIncludeDirectories](#parsingsettings_projectincludedirectories)
   - [_compilerExeName](#parsingsettings_compilerexename)
 - [Optional settings](#optional-settings)
+  - [cppVersion](#parsingsettingscppversion)
   - [shouldParseAll[EntityKind]](#parsingsettingsshouldparseallentitykind)
   - [shouldAbortParsingOnFirstError](#parsingsettingsshouldabortparsingonfirsterror)
   - [shouldLogDiagnostic](#parsingsettingsshouldlogdiagnostic)
@@ -45,13 +46,20 @@ settings.setCompilerExeName("clang++");
 > **Note:** If you set "msvc", make sure that vswhere.exe is located next to the generator executable.
 
 ## Optional settings
+### ParsingSettings::cppVersion
+Define which c++ standard version to use when parsing the source code. It must match with the c++ version you use to compile your project. Supported values are 17 and 20. The minimum and default value is 17.
+
+```cpp
+settings.cppVersion = 17
+```
+
 ### ParsingSettings::shouldParseAll[EntityKind]
 
 Define whether all C++ entities of a given kind should be added to the result data structure or not. Default value is false for all entities except enum values.
 
 ```cpp
-shouldParseAllNamespaces = false
-shouldParseAllEnumValues = true
+settings.shouldParseAllNamespaces = false
+settings.shouldParseAllEnumValues = true
 ```
 
 ### ParsingSettings::shouldAbortParsingOnFirstError
@@ -126,14 +134,25 @@ A copy of the TOML file is available in the project and the pre-compiled binarie
 Here is how it looks like:
 
 ```toml
+cppVersion = 17
+compilerExeName = "clang++"
+
 [FileParsingSettings]
 projectIncludeDirectories = [
 '''Path/To/Your/Project/IncludeDir1''',
 '''Path/To/Your/Project/IncludeDir2'''
 ]
 
-compilerExeName = "clang++"
-shouldParseAllEntities = false
+shouldParseAllNamespaces = false
+shouldParseAllClasses = false
+shouldParseAllStructs = false
+shouldParseAllVariables = false
+shouldParseAllFields = false
+shouldParseAllFunctions = false
+shouldParseAllMethods = false
+shouldParseAllEnums = false
+shouldParseAllEnumValues = true
+
 shouldAbortParsingOnFirstError = true
 
 [FileParsingSettings.Properties]
@@ -142,13 +161,15 @@ subPropertySeparator = ","
 subPropertyStartEncloser = "("
 subPropertyEndEncloser = ")"
 
-namespaceMacroName = "Namespace"
-classmacroName = "Class"
-structMacroName = "Struct"
-fieldMacroName = "Field"
-methodMacroName = "Method"
-enumMacroName = "Enum"
-enumValueMacroName = "EnumVal"
+namespaceMacroName = "NAMESPACE"
+classMacroName = "CLASS"
+structMacroName = "STRUCT"
+variableMacroName = "VARIABLE"
+fieldMacroName = "FIELD"
+functionMacroName = "FUNCTION"
+methodMacroName = "METHOD"
+enumMacroName = "ENUM"
+enumValueMacroName = "ENUMVALUE"
 ```
 
 > **Note:** Paths must be enclosed between '''.
